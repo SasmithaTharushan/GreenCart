@@ -24,6 +24,8 @@ const orderSchema = new mongoose.Schema(
     amount: { type: Number, required: true },
     address: { type: Object, required: true },
     status: { type: String, enum: ORDER_STATUSES, default: 'Order Placed' },
+    // When each status was set, for the customer's order timeline.
+    statusHistory: { type: [{ _id: false, status: String, at: Date }], default: [] },
     paymentType: { type: String, enum: ['COD'], default: 'COD' },
     isPaid: { type: Boolean, default: false },
     source: { type: Object, default: {} }, // UTM / referrer attribution for marketing

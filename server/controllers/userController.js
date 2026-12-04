@@ -2,7 +2,7 @@ import bcrypt from 'bcryptjs';
 import User from '../models/User.js';
 import { cookieOptions, signToken, isEmail, verifyToken } from '../utils/auth.js';
 
-const publicUser = (u) => ({ _id: u._id, name: u.name, email: u.email, cartItems: u.cartItems || {} });
+const publicUser = (u) => ({ _id: u._id, name: u.name, email: u.email, cartItems: u.cartItems || {}, wishlist: u.wishlist || [] });
 
 // POST /api/user/register
 export async function register(req, res) {

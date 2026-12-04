@@ -79,3 +79,34 @@ test('repeated logins are rate limited', async () => {
   assert.equal(statuses[0], 400);
   assert.equal(statuses[10], 429);
 });
+
+test('wishlist keeps only unique, valid product ids', async () => {
+  let saved;
+  mock.method(User, 'findByIdAndUpdate', async (id, update) => (saved = update.wishlist));
+  const res = await post(
+    '/api/wishlist/update',
+    { wishlist: [ID, ID, 'nonsense', 42] },
+    { cookie: `token=${signToken({ id: ID })}` }
+  );
+  assert.equal(res.status, 200);
+  assert.deepEqual(saved, [ID]);
+});
+
+test('changing an order status records when it happened', async () => {
+  process.env.SELLER_EMAIL = 'seller@example.com';
+  let change;
+  mock.method(Order, 'findByIdAndUpdate', async (id, update) => (change = update));
+  const cookie = `sellerToken=${signToken({ role: 'seller', email: process.env.SELLER_EMAIL })}`;
+  const res = await post('/api/order/status', { orderId: ID, status: 'Packing' }, { cookie });
+  assert.equal(res.status, 200);
+  assert.equal(change.$set.status, 'Packing');
+  assert.equal(change.$push.statusHistory.status, 'Packing');
+});
+
+test('order timeline marks the steps reached so far', async () => {
+  const { timelineSteps } = await import('../src/lib/timeline.js');
+  const steps = timelineSteps({ status: 'Packing', createdAt: '2026-01-01', statusHistory: [] });
+  assert.deepEqual(steps.map((s) => s.done), [true, true, false, false]);
+  assert.equal(steps[0].at, '2026-01-01');
+  assert.equal(steps[1].at, null);
+});

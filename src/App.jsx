@@ -14,6 +14,7 @@ import ProductDetails from './pages/ProductDetails';
 import Cart from './pages/Cart';
 import AddAddress from './pages/AddAddress';
 import MyOrders from './pages/MyOrders';
+import Wishlist from './pages/Wishlist';
 import Contact from './pages/Contact';
 import NotFound from './pages/NotFound';
 import SellerLogin from './pages/seller/SellerLogin';
@@ -50,6 +51,7 @@ const App = () => {
           <Route path="/cart" element={<Cart />} />
           <Route path="/add-address" element={<AddAddress />} />
           <Route path="/my-orders" element={<MyOrders />} />
+          <Route path="/wishlist" element={<Wishlist />} />
           <Route path="/contact" element={<Contact />} />
           <Route
             path="/seller"

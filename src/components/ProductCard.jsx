@@ -1,5 +1,6 @@
 import { assets } from '../assets/assets';
 import { useAppContext } from '../context/AppContext';
+import WishlistButton from './WishlistButton';
 
 export const Stars = ({ rating = 4, className = 'md:w-3.5 w-3' }) =>
   Array.from({ length: 5 }, (_, i) => (
@@ -13,7 +14,8 @@ const ProductCard = ({ product }) => {
 
   return (
     <div onClick={() => navigate(url)}
-      className="border border-gray-500/20 rounded-md md:px-4 px-3 py-2 bg-white w-full min-w-0 cursor-pointer hover:shadow-sm transition">
+      className="border border-gray-500/20 relative rounded-md md:px-4 px-3 py-2 bg-white w-full min-w-0 cursor-pointer hover:shadow-sm transition">
+      <WishlistButton productId={product._id} className="absolute top-1 right-1 z-[1]" />
       <div className="group flex items-center justify-center px-2 aspect-square">
         <img className="group-hover:scale-105 transition max-w-26 md:max-w-36" src={product.image[0]} alt={product.name} loading="lazy" />
       </div>

@@ -61,6 +61,7 @@ const Navbar = () => {
       <div className="hidden sm:flex items-center gap-8">
         <NavLink to="/">Home</NavLink>
         <NavLink to="/products">All Products</NavLink>
+        <NavLink to="/wishlist">Wishlist</NavLink>
         <NavLink to="/contact">Contact</NavLink>
 
         <SearchBox className="hidden lg:flex" />
@@ -97,6 +98,7 @@ const Navbar = () => {
           <NavLink to="/">Home</NavLink>
           <NavLink to="/products">All Products</NavLink>
           {user && <NavLink to="/my-orders">My Orders</NavLink>}
+          <NavLink to="/wishlist">Wishlist</NavLink>
           <NavLink to="/contact">Contact</NavLink>
           {!user ? (
             <button onClick={() => { setOpen(false); setShowUserLogin(true); }}

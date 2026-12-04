@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useAppContext } from '../context/AppContext';
 import { api } from '../lib/api';
 import Seo from '../components/Seo';
+import OrderTimeline from '../components/OrderTimeline';
 
 export const statusColor = (s) =>
   ({
@@ -61,6 +62,7 @@ const MyOrders = () => {
             <p className="mt-3">
               <span className={`text-xs px-2 py-1 rounded-full ${statusColor(order.status)}`}>{order.status}</span>
             </p>
+            <OrderTimeline order={order} />
             {order.items.map((item, index) => (
               <div key={index}
                 className={`relative bg-white text-gray-500/70 ${order.items.length !== index + 1 && 'border-b'} border-gray-300 flex flex-col md:flex-row md:items-center justify-between p-4 py-5 md:gap-16 w-full`}>

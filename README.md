@@ -7,7 +7,8 @@ A full-stack grocery store: React 19 + Vite + Tailwind CSS v4 on the front, an E
 - Customers can sign up and log in. Sessions use secure httpOnly cookies and passwords are hashed with bcrypt.
 - Products are loaded from MongoDB, with search, category pages, product pages and related items.
 - The cart is saved in the browser for guests, then synced to the account after login.
-- Customers can save delivery addresses, check out with **cash on delivery**, and see their orders on **My Orders**.
+- Customers can save delivery addresses, check out with **cash on delivery**, and see their orders on **My Orders**, with a status timeline for each order.
+- Shoppers can save products to a **wishlist**. Guest wishlists stay in the browser and merge into the account after login.
 - The **seller dashboard** is at `/seller`. From there you can add products (images go to Cloudinary), turn stock on and off, delete products, manage orders and their status, and see marketing stats.
 - The contact form stores messages, and new messages appear in the seller dashboard.
 

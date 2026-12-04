@@ -55,6 +55,7 @@ export async function placeOrderCOD(req, res) {
     amount: round2(subtotal + tax),
     address: addressSnapshot,
     paymentType: 'COD',
+    statusHistory: [{ status: 'Order Placed', at: new Date() }],
     source: cleanSource(source),
   });
   await User.findByIdAndUpdate(req.userId, { cartItems: {} });
@@ -82,6 +83,6 @@ export async function updateOrderStatus(req, res) {
   }
   const update = { status };
   if (status === 'Delivered') update.isPaid = true; // COD is collected on delivery
-  await Order.findByIdAndUpdate(orderId, update);
+  await Order.findByIdAndUpdate(orderId, { $set: update, $push: { statusHistory: { status, at: new Date() } } });
   res.json({ success: true, message: 'Order updated' });
 }

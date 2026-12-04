@@ -4,6 +4,7 @@ import toast from 'react-hot-toast';
 import { useAppContext } from '../context/AppContext';
 import ProductCard, { Stars } from '../components/ProductCard';
 import Seo from '../components/Seo';
+import WishlistButton from '../components/WishlistButton';
 import NotFound from './NotFound';
 import { site, whatsappLink } from '../config';
 import { track, toItem } from '../lib/analytics';
@@ -126,6 +127,7 @@ const ProductDetails = () => {
           )}
 
           <div className="flex items-center gap-5 mt-5 text-sm">
+            <WishlistButton productId={product._id} />
             <button onClick={share} className="text-primary hover:underline cursor-pointer">Share this product</button>
             {askLink && (
               <a href={askLink} target="_blank" rel="noopener noreferrer" onClick={() => track('contact', { method: 'whatsapp' })}

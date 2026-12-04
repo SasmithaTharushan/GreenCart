@@ -9,6 +9,17 @@ export const AppContext = createContext();
 
 const CART_KEY = 'gc_cart';
 
+const WISH_KEY = 'gc_wishlist';
+
+const loadLocalWishlist = () => {
+  try {
+    const w = JSON.parse(localStorage.getItem(WISH_KEY) || '[]');
+    return Array.isArray(w) ? w : [];
+  } catch {
+    return [];
+  }
+};
+
 const loadLocalCart = () => {
   try {
     const c = JSON.parse(localStorage.getItem(CART_KEY) || '{}');
@@ -31,6 +42,26 @@ export const AppContextProvider = ({ children }) => {
   const [productsLoading, setProductsLoading] = useState(true);
   const [cartItems, setCartItems] = useState(loadLocalCart);
   const [searchQuery, setSearchQuery] = useState('');
+  const [wishlist, setWishlist] = useState(loadLocalWishlist);
+  const wishlistRef = useRef(wishlist);
+  const userRef = useRef(null);
+
+  // Guests keep the list in this browser; logged-in users keep it on their account.
+  const saveWishlist = useCallback((next) => {
+    wishlistRef.current = next;
+    setWishlist(next);
+    try {
+      if (userRef.current) localStorage.removeItem(WISH_KEY);
+      else localStorage.setItem(WISH_KEY, JSON.stringify(next));
+    } catch {
+      /* ignore */
+    }
+    if (userRef.current) {
+      api('/wishlist/update', { method: 'POST', body: { wishlist: next } }).then((data) => {
+        if (!data.success) toast.error(data.message);
+      });
+    }
+  }, []);
 
   // Skip the server sync that would otherwise fire right after we load the cart from the server.
   const skipNextSync = useRef(false);
@@ -46,7 +77,22 @@ export const AppContextProvider = ({ children }) => {
   // Merge a guest cart into the account cart after login.
   const applyUser = useCallback((u) => {
     setUser(u);
+    userRef.current = u;
     if (!u) return;
+    // Add anything saved as a guest to the account's wishlist.
+    const saved = u.wishlist || [];
+    const guest = loadLocalWishlist();
+    const mergedList = [...new Set([...saved, ...guest])];
+    if (mergedList.length > saved.length) saveWishlist(mergedList);
+    else {
+      wishlistRef.current = saved;
+      setWishlist(saved);
+      try {
+        localStorage.removeItem(WISH_KEY);
+      } catch {
+        /* ignore */
+      }
+    }
     setCartItems((local) => {
       const merged = { ...(u.cartItems || {}) };
       for (const [id, qty] of Object.entries(local)) merged[id] = Math.max(merged[id] || 0, qty);
@@ -54,7 +100,7 @@ export const AppContextProvider = ({ children }) => {
       skipNextSync.current = sameAsServer;
       return merged;
     });
-  }, []);
+  }, [saveWishlist]);
 
   const fetchUser = useCallback(async () => {
     const data = await api('/user/is-auth');
@@ -71,6 +117,8 @@ export const AppContextProvider = ({ children }) => {
   const logout = async () => {
     await api('/user/logout');
     setUser(null);
+    userRef.current = null;
+    saveWishlist([]);
     setCartItems({});
     toast.success('Logged out');
     navigate('/');
@@ -141,6 +189,12 @@ export const AppContextProvider = ({ children }) => {
 
   const clearCart = () => setCartItems({});
 
+  const toggleWishlist = (itemId) => {
+    const saved = wishlistRef.current.includes(itemId);
+    saveWishlist(saved ? wishlistRef.current.filter((id) => id !== itemId) : [...wishlistRef.current, itemId]);
+    toast.success(saved ? 'Removed from wishlist' : 'Saved to wishlist');
+  };
+
   const getCartCount = () => Object.values(cartItems).reduce((s, q) => s + q, 0);
 
   const getCartAmount = () => {
@@ -176,6 +230,8 @@ export const AppContextProvider = ({ children }) => {
     setSearchQuery,
     getCartAmount,
     getCartCount,
+    wishlist,
+    toggleWishlist,
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

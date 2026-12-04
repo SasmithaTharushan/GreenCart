@@ -7,6 +7,7 @@ import * as user from '../controllers/userController.js';
 import * as seller from '../controllers/sellerController.js';
 import * as product from '../controllers/productController.js';
 import * as cart from '../controllers/cartController.js';
+import * as wishlist from '../controllers/wishlistController.js';
 import * as address from '../controllers/addressController.js';
 import * as order from '../controllers/orderController.js';
 import * as marketing from '../controllers/marketingController.js';
@@ -37,6 +38,7 @@ r.post('/product/delete', authSeller, product.deleteProduct);
 r.post('/product/seed-demo', authSeller, product.seedDemo);
 
 r.post('/cart/update', authUser, cart.updateCart);
+r.post('/wishlist/update', authUser, wishlist.updateWishlist);
 
 r.post('/address/add', authUser, address.addAddress);
 r.get('/address/get', authUser, address.getAddresses);
