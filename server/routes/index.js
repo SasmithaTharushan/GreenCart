@@ -2,6 +2,7 @@ import { Router } from 'express';
 import multer from 'multer';
 import authUser from '../middleware/authUser.js';
 import authSeller from '../middleware/authSeller.js';
+import { loginLimiter, formLimiter } from '../middleware/rateLimit.js';
 import * as user from '../controllers/userController.js';
 import * as seller from '../controllers/sellerController.js';
 import * as product from '../controllers/productController.js';
@@ -19,12 +20,12 @@ const upload = multer({
 
 const r = Router();
 
-r.post('/user/register', user.register);
-r.post('/user/login', user.login);
+r.post('/user/register', formLimiter, user.register);
+r.post('/user/login', loginLimiter, user.login);
 r.get('/user/is-auth', user.isAuth);
 r.get('/user/logout', user.logout);
 
-r.post('/seller/login', seller.sellerLogin);
+r.post('/seller/login', loginLimiter, seller.sellerLogin);
 r.get('/seller/is-auth', seller.sellerIsAuth);
 r.get('/seller/logout', seller.sellerLogout);
 
@@ -45,8 +46,8 @@ r.get('/order/user', authUser, order.userOrders);
 r.get('/order/seller', authSeller, order.sellerOrders);
 r.post('/order/status', authSeller, order.updateOrderStatus);
 
-r.post('/marketing/subscribe', marketing.subscribe);
-r.post('/marketing/contact', marketing.contact);
+r.post('/marketing/subscribe', formLimiter, marketing.subscribe);
+r.post('/marketing/contact', formLimiter, marketing.contact);
 r.get('/marketing/overview', authSeller, marketing.overview);
 r.get('/marketing/subscribers.csv', authSeller, marketing.subscribersCsv);
 

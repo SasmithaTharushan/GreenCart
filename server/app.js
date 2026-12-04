@@ -1,6 +1,7 @@
 import express from 'express';
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
+import helmet from 'helmet';
 import { connectDB } from './config/db.js';
 import routes from './routes/index.js';
 import { sitemap, robots } from './controllers/seoController.js';
@@ -8,10 +9,15 @@ import { sitemap, robots } from './controllers/seoController.js';
 const app = express();
 
 app.disable('x-powered-by');
+// One proxy (Vercel) sits in front, so req.ip is the visitor's address.
+app.set('trust proxy', 1);
+app.use(helmet());
 app.use(express.json({ limit: '1mb' }));
 app.use(cookieParser());
 // Same-origin on Vercel; CLIENT_URL only matters if the frontend is hosted elsewhere.
-app.use(cors({ origin: process.env.CLIENT_URL ? process.env.CLIENT_URL.split(',') : true, credentials: true }));
+// Without CLIENT_URL no other origin gets CORS headers.
+const allowedOrigins = (process.env.CLIENT_URL || '').split(',').map((s) => s.trim()).filter(Boolean);
+app.use(cors({ origin: allowedOrigins.length ? allowedOrigins : false, credentials: true }));
 
 app.get('/api/health', (req, res) => res.json({ success: true, status: 'ok' }));
 app.get('/robots.txt', robots);
