@@ -2,6 +2,7 @@ import { createContext, useState, useContext, useEffect, useRef, useCallback } f
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { api } from '../lib/api';
+import { addOrderToCart } from '../lib/reorder';
 import { site } from '../config';
 import { track, toItem } from '../lib/analytics';
 
@@ -189,6 +190,18 @@ export const AppContextProvider = ({ children }) => {
 
   const clearCart = () => setCartItems({});
 
+  // Returns how many order lines went into the cart.
+  const reorder = (order) => {
+    const { cart, added, skipped } = addOrderToCart(cartItems, order.items, products);
+    if (!added) {
+      toast.error('None of those items are available right now');
+      return 0;
+    }
+    setCartItems(cart);
+    toast.success(skipped ? `Added to cart. ${skipped} unavailable item(s) left out` : 'Added to cart');
+    return added;
+  };
+
   const toggleWishlist = (itemId) => {
     const saved = wishlistRef.current.includes(itemId);
     saveWishlist(saved ? wishlistRef.current.filter((id) => id !== itemId) : [...wishlistRef.current, itemId]);
@@ -225,6 +238,7 @@ export const AppContextProvider = ({ children }) => {
     updateCartItem,
     removeFromCart,
     clearCart,
+    reorder,
     cartItems,
     searchQuery,
     setSearchQuery,
