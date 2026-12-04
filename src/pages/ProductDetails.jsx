@@ -4,6 +4,7 @@ import toast from 'react-hot-toast';
 import { useAppContext } from '../context/AppContext';
 import ProductCard, { Stars } from '../components/ProductCard';
 import Seo from '../components/Seo';
+import Reviews from '../components/Reviews';
 import WishlistButton from '../components/WishlistButton';
 import NotFound from './NotFound';
 import { site, whatsappLink } from '../config';
@@ -91,8 +92,8 @@ const ProductDetails = () => {
         <div className="text-sm w-full md:w-1/2">
           <h1 className="text-3xl font-medium">{product.name}</h1>
           <div className="flex items-center gap-0.5 mt-1">
-            <Stars className="md:w-4 w-3.5" />
-            <p className="text-base ml-2">(4)</p>
+            <Stars rating={product.rating} className="md:w-4 w-3.5" />
+            <p className="text-base ml-2">{product.reviewCount ? `${product.rating} (${product.reviewCount})` : 'No reviews yet'}</p>
           </div>
 
           <div className="mt-6">
@@ -138,6 +139,8 @@ const ProductDetails = () => {
           </div>
         </div>
       </div>
+
+      <Reviews productId={product._id} />
 
       {relatedProducts.length > 0 && (
         <div className="flex flex-col items-center mt-20">

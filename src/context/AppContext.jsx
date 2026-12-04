@@ -67,8 +67,8 @@ export const AppContextProvider = ({ children }) => {
   // Skip the server sync that would otherwise fire right after we load the cart from the server.
   const skipNextSync = useRef(false);
 
-  const fetchProducts = useCallback(async () => {
-    setProductsLoading(true);
+  const fetchProducts = useCallback(async ({ quiet = false } = {}) => {
+    if (!quiet) setProductsLoading(true);
     const data = await api('/product/list');
     if (data.success) setProducts(data.products);
     else toast.error(data.message);

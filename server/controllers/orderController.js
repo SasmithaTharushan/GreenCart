@@ -3,6 +3,7 @@ import Order, { ORDER_STATUSES } from '../models/Order.js';
 import Product from '../models/Product.js';
 import Address from '../models/Address.js';
 import User from '../models/User.js';
+import { findCoupon } from '../utils/coupons.js';
 
 const TAX_RATE = 0.02;
 const round2 = (n) => Math.round(n * 100) / 100;
@@ -16,9 +17,16 @@ function cleanSource(src) {
   return out;
 }
 
-// POST /api/order/cod  { items: [{ product, quantity }], addressId, source }
+// POST /api/order/coupon  { code }
+export async function checkCoupon(req, res) {
+  const coupon = findCoupon(req.body?.code);
+  if (!coupon) return res.status(404).json({ success: false, message: 'That code is not valid' });
+  res.json({ success: true, ...coupon });
+}
+
+// POST /api/order/cod  { items: [{ product, quantity }], addressId, coupon, source }
 export async function placeOrderCOD(req, res) {
-  const { items, addressId, source } = req.body || {};
+  const { items, addressId, source, coupon: code } = req.body || {};
   if (!Array.isArray(items) || items.length === 0) {
     return res.status(400).json({ success: false, message: 'Your cart is empty' });
   }
@@ -44,15 +52,20 @@ export async function placeOrderCOD(req, res) {
   if (!orderItems.length) return res.status(400).json({ success: false, message: 'No valid products in cart' });
 
   const subtotal = round2(orderItems.reduce((s, i) => s + i.price * i.quantity, 0));
-  const tax = round2(subtotal * TAX_RATE);
+  const coupon = findCoupon(code);
+  if (code && !coupon) return res.status(400).json({ success: false, message: 'That discount code is no longer valid' });
+  const discount = coupon ? round2((subtotal * coupon.percent) / 100) : 0;
+  const tax = round2((subtotal - discount) * TAX_RATE);
   const { _id, userId, createdAt, updatedAt, __v, ...addressSnapshot } = address;
 
   const order = await Order.create({
     userId: req.userId,
     items: orderItems,
     subtotal,
+    discount,
+    coupon: coupon?.code,
     tax,
-    amount: round2(subtotal + tax),
+    amount: round2(subtotal - discount + tax),
     address: addressSnapshot,
     paymentType: 'COD',
     statusHistory: [{ status: 'Order Placed', at: new Date() }],

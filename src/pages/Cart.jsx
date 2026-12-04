@@ -21,6 +21,8 @@ const Cart = () => {
   const [showAddress, setShowAddress] = useState(false);
   const [selectedAddress, setSelectedAddress] = useState(null);
   const [placing, setPlacing] = useState(false);
+  const [code, setCode] = useState('');
+  const [coupon, setCoupon] = useState(null);
 
   const cartArray = useMemo(
     () =>
@@ -47,8 +49,18 @@ const Cart = () => {
   }, [user]);
 
   const subtotal = getCartAmount();
-  const tax = Math.round(subtotal * TAX_RATE * 100) / 100;
-  const total = Math.round((subtotal + tax) * 100) / 100;
+  const discount = coupon ? Math.round(subtotal * coupon.percent) / 100 : 0;
+  const tax = Math.round((subtotal - discount) * TAX_RATE * 100) / 100;
+  const total = Math.round((subtotal - discount + tax) * 100) / 100;
+
+  const applyCode = async (e) => {
+    e.preventDefault();
+    if (!code.trim()) return;
+    const data = await api('/order/coupon', { method: 'POST', body: { code } });
+    setCoupon(data.success ? { code: data.code, percent: data.percent } : null);
+    if (data.success) toast.success(`${data.percent}% off applied`);
+    else toast.error(data.message);
+  };
 
   const placeOrder = async () => {
     if (!user) {
@@ -65,7 +77,7 @@ const Cart = () => {
     setPlacing(true);
     const data = await api('/order/cod', {
       method: 'POST',
-      body: { items, addressId: selectedAddress._id, source: getSource() },
+      body: { items, addressId: selectedAddress._id, coupon: coupon?.code, source: getSource() },
     });
     setPlacing(false);
     if (!data.success) return toast.error(data.message);
@@ -186,10 +198,22 @@ const Cart = () => {
           <p className="w-full border border-gray-300 bg-white px-3 py-2 mt-2 text-gray-600">Cash On Delivery</p>
         </div>
 
+        <form onSubmit={applyCode} className="flex gap-2 mb-5">
+          <input value={code} onChange={(e) => setCode(e.target.value)} maxLength={30} aria-label="Discount code"
+            placeholder="Discount code" className="min-w-0 flex-1 border border-gray-300 bg-white px-3 py-2.5" />
+          <button className="px-4 py-2.5 border border-primary text-primary rounded cursor-pointer">Apply</button>
+        </form>
+
         <hr className="border-gray-300" />
 
         <div className="text-gray-500 mt-4 space-y-2">
           <p className="flex justify-between"><span>Price</span><span>{currency}{subtotal.toFixed(2)}</span></p>
+          {coupon && (
+            <p className="flex justify-between text-green-600">
+              <span>{coupon.code} (<button type="button" onClick={() => { setCoupon(null); setCode(''); }} className="underline cursor-pointer">remove</button>)</span>
+              <span>-{currency}{discount.toFixed(2)}</span>
+            </p>
+          )}
           <p className="flex justify-between"><span>Shipping Fee</span><span className="text-green-600">Free</span></p>
           <p className="flex justify-between"><span>Tax (2%)</span><span>{currency}{tax.toFixed(2)}</span></p>
           <p className="flex justify-between text-lg font-medium mt-3">

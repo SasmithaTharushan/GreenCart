@@ -110,3 +110,20 @@ test('order timeline marks the steps reached so far', async () => {
   assert.equal(steps[0].at, '2026-01-01');
   assert.equal(steps[1].at, null);
 });
+
+test('discount codes come only from the server setting', async () => {
+  process.env.COUPONS = 'WELCOME10:10, BAD:200';
+  const ok = await post('/api/order/coupon', { code: 'welcome10' });
+  assert.deepEqual(await ok.json(), { success: true, code: 'WELCOME10', percent: 10 });
+  assert.equal((await post('/api/order/coupon', { code: 'BAD' })).status, 404);
+  delete process.env.COUPONS;
+  assert.equal((await post('/api/order/coupon', { code: 'WELCOME10' })).status, 404);
+});
+
+test('reviews need a delivered order', async () => {
+  mock.method(Order, 'exists', async () => null);
+  const cookie = { cookie: `token=${signToken({ id: ID })}` };
+  const res = await post('/api/review/add', { productId: ID, rating: 5 }, cookie);
+  assert.equal(res.status, 403);
+  assert.equal((await post('/api/review/add', { productId: ID, rating: 9 }, cookie)).status, 400);
+});

@@ -31,6 +31,11 @@ A full-stack grocery store: React 19 + Vite + Tailwind CSS v4 on the front, an E
 
 ---
 
+## Reviews and discount codes
+
+- Shoppers can rate a product (1 to 5) after an order containing it is delivered; stars show real averages.
+- Set `COUPONS=WELCOME10:10` on the server to offer percentage codes at checkout.
+
 ## Deploy to Vercel (free)
 
 > Vercel's free Hobby plan is for **personal and non-commercial** projects, which covers this demo. If you start taking real orders, move to Vercel Pro or a host that allows commercial use.
@@ -129,6 +134,4 @@ vercel.json             SPA and API rewrites, cache and security headers
 
 ## Ideas for later
 - Online payments, e.g. PayHere for Sri Lanka or Stripe.
-- Real product reviews. The star ratings shown now are placeholders.
 - Order confirmation emails through Brevo's transactional API.
-- Discount or coupon codes.

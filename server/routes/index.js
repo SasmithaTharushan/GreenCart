@@ -9,6 +9,7 @@ import * as product from '../controllers/productController.js';
 import * as cart from '../controllers/cartController.js';
 import * as wishlist from '../controllers/wishlistController.js';
 import * as address from '../controllers/addressController.js';
+import * as review from '../controllers/reviewController.js';
 import * as order from '../controllers/orderController.js';
 import * as marketing from '../controllers/marketingController.js';
 
@@ -43,6 +44,10 @@ r.post('/wishlist/update', authUser, wishlist.updateWishlist);
 r.post('/address/add', authUser, address.addAddress);
 r.get('/address/get', authUser, address.getAddresses);
 
+r.get('/review/:productId', review.productReviews);
+r.post('/review/add', authUser, formLimiter, review.addReview);
+
+r.post('/order/coupon', formLimiter, order.checkCoupon);
 r.post('/order/cod', authUser, order.placeOrderCOD);
 r.get('/order/user', authUser, order.userOrders);
 r.get('/order/seller', authSeller, order.sellerOrders);

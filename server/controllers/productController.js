@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
 import Product from '../models/Product.js';
 import { uploadBuffer, isCloudinaryReady } from '../config/cloudinary.js';
+import { ratingsByProduct } from './reviewController.js';
 import demoProducts from '../seed/products.js';
 
 export const CATEGORIES = ['Vegetables', 'Fruits', 'Drinks', 'Instant', 'Dairy', 'Bakery', 'Grains'];
@@ -10,7 +11,9 @@ export async function productList(req, res) {
   const products = await Product.find({}).sort({ createdAt: -1 }).lean();
   // No CDN caching: stock changes and new products must show immediately.
   res.set('Cache-Control', 'no-store');
-  res.json({ success: true, products });
+  // Ratings are extra: the shop still loads if they cannot be read.
+  const ratings = await ratingsByProduct().catch(() => new Map());
+  res.json({ success: true, products: products.map((p) => ({ ...p, ...ratings.get(String(p._id)) })) });
 }
 
 // GET /api/product/:id

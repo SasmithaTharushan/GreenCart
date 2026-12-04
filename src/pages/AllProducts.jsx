@@ -30,6 +30,11 @@ const AllProducts = () => {
         )}
       </div>
       <ProductGrid products={filtered} loading={productsLoading} empty={q ? 'No products match your search.' : 'No products yet.'} />
+      {!productsLoading && q && filtered.length === 0 && (
+        <button onClick={() => setSearchQuery('')} className="self-center px-8 py-3 bg-primary text-white rounded cursor-pointer">
+          Show all products
+        </button>
+      )}
     </div>
   );
 };

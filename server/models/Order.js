@@ -20,6 +20,8 @@ const orderSchema = new mongoose.Schema(
     userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
     items: { type: [orderItemSchema], required: true },
     subtotal: { type: Number, required: true },
+    discount: { type: Number, default: 0 },
+    coupon: String,
     tax: { type: Number, required: true },
     amount: { type: Number, required: true },
     address: { type: Object, required: true },

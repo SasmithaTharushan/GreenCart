@@ -2,9 +2,9 @@ import { assets } from '../assets/assets';
 import { useAppContext } from '../context/AppContext';
 import WishlistButton from './WishlistButton';
 
-export const Stars = ({ rating = 4, className = 'md:w-3.5 w-3' }) =>
+export const Stars = ({ rating = 0, className = 'md:w-3.5 w-3' }) =>
   Array.from({ length: 5 }, (_, i) => (
-    <img key={i} className={className} src={i < rating ? assets.star_icon : assets.star_dull_icon} alt="" />
+    <img key={i} className={className} src={i < Math.round(rating) ? assets.star_icon : assets.star_dull_icon} alt="" />
   ));
 
 const ProductCard = ({ product }) => {
@@ -23,8 +23,8 @@ const ProductCard = ({ product }) => {
         <p>{product.category}</p>
         <p className="text-gray-700 font-medium text-lg truncate w-full">{product.name}</p>
         <div className="flex items-center gap-0.5">
-          <Stars />
-          <p>(4)</p>
+          <Stars rating={product.rating} />
+          <p aria-label={`${product.reviewCount || 0} reviews`}>({product.reviewCount || 0})</p>
         </div>
         <div className="flex flex-wrap items-end justify-between mt-3 gap-2">
           <p className="md:text-xl text-base font-medium text-primary whitespace-nowrap">
@@ -35,13 +35,13 @@ const ProductCard = ({ product }) => {
             {!product.inStock ? (
               <span className="text-xs text-gray-400">Out of stock</span>
             ) : !cartItems[product._id] ? (
-              <button className="flex items-center justify-center gap-1 bg-primary/10 border border-primary/40 md:w-[80px] w-[64px] h-[34px] rounded cursor-pointer"
+              <button className="flex items-center justify-center gap-1 bg-primary/10 border border-primary/40 md:w-[80px] w-[64px] h-11 md:h-[34px] rounded cursor-pointer"
                 onClick={() => addToCart(product._id)}>
                 <img src={assets.cart_icon} alt="" />
                 Add
               </button>
             ) : (
-              <div className="flex items-center justify-center gap-2 md:w-20 w-16 h-[34px] bg-primary/25 rounded select-none">
+              <div className="flex items-center justify-center gap-2 md:w-20 w-20 h-11 md:h-[34px] bg-primary/25 rounded select-none">
                 <button onClick={() => removeFromCart(product._id)} className="cursor-pointer text-md px-2 h-full" aria-label="Decrease quantity">-</button>
                 <span className="w-5 text-center">{cartItems[product._id]}</span>
                 <button onClick={() => addToCart(product._id)} className="cursor-pointer text-md px-2 h-full" aria-label="Increase quantity">+</button>
